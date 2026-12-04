@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@nodus/db": "workspace:*",
-    "@stellar/stellar-sdk": "16.3.1",
+    "@stellar/stellar-sdk": "16.4.1",
     "drizzle-orm": "0.45.3"
   },
   "devDependencies": {
