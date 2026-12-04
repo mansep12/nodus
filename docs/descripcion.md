@@ -36,7 +36,7 @@ Compensar deudas no es nuevo, pero siempre hay alguien en el medio: una cámara 
 - **Smart accounts de OpenZeppelin con passkey.** Cada negocio firma desde su dispositivo, sin frases semilla ni extensiones. Se puede agregar una passkey de respaldo y la de un contador, limitada por una policy propia (`contracts/allowlist`) a registrar y aceptar deudas, sin poder liquidar ni mover dinero.
 - **Comisiones patrocinadas con OpenZeppelin Relayer (Channels).** Ningún negocio necesita XLM.
 - **Pagos netos por Stellar Asset Contract** y los eventos del contrato como recibo público.
-- **El servidor no es de confianza para las firmas.** Las guarda y las reenvía, pero no puede alterarlas: el navegador comprueba que lo que firma es exactamente el círculo en pantalla.
+- **El servidor no es de confianza ni tiene custodia.** Guarda las firmas, corre el buscador y envía la liquidación, pero no puede alterar lo firmado: el navegador comprueba que lo que firma es exactamente el círculo en pantalla, y el contrato valida todo de nuevo.
 
 ## Qué está funcionando
 
@@ -44,9 +44,9 @@ Contrato, policy, buscador de círculos, indexador y aplicación web, en la red 
 
 - **Aplicación:** https://nodus-stellar.vercel.app
 - **Contrato:** [`CBHNJMALT3D44LRI6UD2AYECTTRPUVB6MF4EYYPVGBOJ2JC54UUNQJ7U`](https://stellar.expert/explorer/testnet/contract/CBHNJMALT3D44LRI6UD2AYECTTRPUVB6MF4EYYPVGBOJ2JC54UUNQJ7U)
-- **20 negocios en una sola transacción,** con 20 firmas de passkey: usó el 33 % del cómputo y el 44 % del tamaño que la red permite por transacción. [Ver transacción](https://stellar.expert/explorer/testnet/tx/da968b3a8e5ec4a1008d67e5f6ef1bc9df330bf922fbb0e58862245558039b63)
+- **20 negocios en una sola transacción,** con 20 firmas WebAuthn hechas por un script con llaves de prueba por software y verificadas en la cadena por las cuentas de passkey. Usó el 33 % del cómputo y el 44 % del tamaño que la red permite por transacción, medido el 3 de octubre de 2026 con los límites del protocolo 29 y sin medir el tamaño de los eventos. [Ver transacción](https://stellar.expert/explorer/testnet/tx/da968b3a8e5ec4a1008d67e5f6ef1bc9df330bf922fbb0e58862245558039b63)
 - **3 negocios sin mover dinero,** liquidado desde la aplicación web con la comisión pagada por el relayer. [Ver transacción](https://stellar.expert/explorer/testnet/tx/a2f068a9bf2dbdf736ddabf5860edcce487f0bf3230af49e246881f819558fdd)
-- **Pruebas** del contrato, del buscador, del indexador, de las firmas y de la interfaz, más pruebas de punta a punta contra testnet. Todo corre en CI.
+- **Pruebas** del contrato, del buscador, del indexador, de las firmas y de la interfaz, más pruebas de punta a punta contra testnet. En CI corren el formato, el lint, los tipos, las pruebas que no usan la red, el build de la aplicación y el build y las pruebas de los contratos; las de punta a punta contra testnet se corren a mano.
 
 ## Qué está simulado y límites
 
@@ -66,7 +66,7 @@ Contrato, policy, buscador de círculos, indexador y aplicación web, en la red 
 
 ## Enlaces
 
-- **Video:** _(pegar el enlace)_
+- **Video:** https://www.youtube.com/watch?v=HY0Obkx1N60
 - **Repositorio:** https://github.com/mansep12/nodus (MIT)
 - **Aplicación:** https://nodus-stellar.vercel.app
 - **Arquitectura y modelo de confianza:** `docs/arquitectura.md` y `docs/seguridad.md` en el repositorio
@@ -83,10 +83,10 @@ Contrato, policy, buscador de círculos, indexador y aplicación web, en la red 
 
 ## English summary
 
-Para pegar al final de la descripción: el video va en español y sin subtítulos.
+Para pegar al final de la descripción: el video va en español, con subtítulos en inglés.
 
 **Nodus unties the debts between businesses.** Small businesses owe each other money in circles: the bakery owes the mill 100, the mill owes the carrier 80, the carrier owes the bakery 90. Everyone is waiting to be paid before they can pay. Nodus finds those circles, cancels every debt at once and moves only the net: 270 of debt cleared by moving 20, or 240 cleared without moving any money.
 
-Each business signs only its own part with a passkey, and a single atomic Soroban transaction cancels all the debts and pays the nets. If one signature is missing, nothing happens. There is no clearing house in the middle: just an open-source contract that keeps nothing. Built with a Soroban contract (Rust), OpenZeppelin smart accounts with passkeys, a custom policy for limited keys, fees sponsored through OpenZeppelin Relayer, and net payments through the Stellar Asset Contract.
+Each business signs only its own part with a passkey, and a single atomic Soroban transaction cancels all the debts and pays the nets. If one signature is missing, nothing happens. There is no trusted operator and no custody: the server stores the signatures, runs the circle finder and submits the settlement, but it cannot alter what was signed, and an open-source contract that keeps nothing checks everything again. Built with a Soroban contract (Rust), OpenZeppelin smart accounts with passkeys, a custom policy for limited keys, fees sponsored through OpenZeppelin Relayer, and net payments through the Stellar Asset Contract.
 
-Working on testnet: contract, circle finder, indexer and web app. A circle of 20 businesses was settled in one transaction with 20 passkey signatures, using 33 % of the compute and 44 % of the size the network allows per transaction. Simulated: invoices, business identity and the legal effect of the netting; the settlement token is a test asset; nothing is audited. In the video demo the businesses are test accounts driven by scripts and the passkey prompts are answered by the browser's virtual authenticator; the transactions are real testnet transactions.
+Working on testnet: contract, circle finder, indexer and web app. A circle of 20 businesses was settled in one transaction with 20 WebAuthn signatures, made by a script with software test keys and verified on chain by the passkey accounts. It used 33 % of the compute and 44 % of the size the network allows per transaction, measured on 3 October 2026 against protocol 29 limits, without measuring event size. Simulated: invoices, business identity and the legal effect of the netting; the settlement token is a test asset; nothing is audited. In the video demo the businesses are test accounts driven by scripts and the passkey prompts are answered by the browser's virtual authenticator; the transactions are real testnet transactions.

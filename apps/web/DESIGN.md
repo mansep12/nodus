@@ -1,7 +1,7 @@
 ---
 version: alpha
-name: ElevenLabs-design-analysis
-description: A voice-AI brand whose marketing surfaces read like a quietly editorial print magazine. The base canvas is off-white (`#f5f5f5`) holding warm near-black ink (`#292524`); the brand voltage is photographic, not chromatic — soft pastel atmospheric gradient orbs (mint → peach → lavender → sky) drift through the page as the only "color" moments. Display runs Waldenburg Light at weight 300 — the editorial signature. Inter carries body, navigation, captions. CTAs are subtle: a near-black ink pill is the primary, a transparent outline is the secondary. The brand trusts atmospheric photography and modest type weights to do all of the brand work; there is no neon accent, no saturated CTA color, no developer-tools dark canvas.
+name: Nodus design system
+description: The design system of the Nodus web app. An off-white canvas with warm near-black ink, a light serif for display and Inter for everything else, ink-pill CTAs and pastel blooms as the only colour. The last section, "Nodus: how this system is applied", records what Nodus adds (three inks for drawing debts, smaller type steps, motion) and where each decision lives in the code.
 
 colors:
   primary: "#292524"
