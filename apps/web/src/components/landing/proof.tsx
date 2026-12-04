@@ -7,7 +7,7 @@ const FIGURES = [
     figure: String(EXAMPLE.cleared),
     label: `en deudas canceladas moviendo solo ${EXAMPLE.moved}, en el círculo de ejemplo de tres negocios`,
   },
-  { figure: "20", label: "negocios liquidados en una sola transacción de prueba, con 20 firmas de passkey" },
+  { figure: "20", label: "negocios liquidados en una sola transacción de prueba, con 20 firmas WebAuthn hechas por un script" },
   { figure: "0", label: "comisiones para el negocio: las de la red las paga un relayer" },
   { figure: "1", label: "firma por negocio, con su huella o su rostro, y solo sobre su parte" },
 ];

@@ -43,8 +43,8 @@ export const TRANSACTIONS = {
   twenty: transaction(
     "da968b3a8e5ec4a1008d67e5f6ef1bc9df330bf922fbb0e58862245558039b63",
     "20 negocios, una sola transacción",
-    "Un círculo de 20 negocios liquidado de una vez, con las 20 firmas de passkey viajando juntas.",
-    "Usó el 33 % del cómputo y el 44 % del tamaño que la red permite por transacción.",
+    "Un círculo de 20 negocios liquidado de una vez, con las 20 firmas WebAuthn viajando juntas. Las hizo un script con llaves de prueba y la red las verificó.",
+    "Usó el 33 % del cómputo y el 44 % del tamaño que la red permitía por transacción, medido en octubre de 2026, antes del protocolo 30.",
   ),
   three: transaction(
     "a2f068a9bf2dbdf736ddabf5860edcce487f0bf3230af49e246881f819558fdd",
