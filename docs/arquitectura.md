@@ -83,7 +83,7 @@ Los errores del contrato (`InvalidAmount` = 1 a `ExceedsObligation` = 8) los tra
 ### Búsqueda
 
 1. Después de cada cambio en las deudas o en las propuestas (`afterChange`), `recomputeCandidates` toma las deudas aceptadas con saldo (`settleable`), les descuenta lo que ya comprometen las propuestas `open` o `submitted` y corre `search`.
-2. `search` trata todas las deudas de un negocio con otro como una sola arista, recorre los ciclos simples de hasta 8 negocios (`MAX_PARTIES`), los ordena por la deuda que liberan más allá del dinero que mueven (a igualdad, menos partes primero) y los toma en ese orden, saltando los que comparten una deuda con uno ya tomado. Se detiene a los 2 segundos (`BUDGET_MS`) o a los 50.000 círculos, y lo dice (`cutShort`).
+2. `search` trata todas las deudas de un negocio con otro como una sola arista, recorre los ciclos simples de hasta 8 negocios (`MAX_PARTIES`), los ordena por la deuda que liberan más allá del dinero que mueven (a igualdad, menos partes primero) y los toma en ese orden, saltando los que comparten una deuda con uno ya tomado. Se detiene a los 50.000 círculos o cuando pasa el plazo de 2 segundos (`BUDGET_MS`), y lo dice (`cutShort`). El reloj se mira solo cada 256 círculos encontrados (`CLOCK_EVERY` en `packages/solver/src/index.ts`), así que el plazo no es un tope duro: una red grande con pocos círculos se recorre entera aunque tarde más.
 3. Para cada círculo que mueve dinero calcula también la versión sin dinero (`withoutMoney`), que cancela solo lo que todas sus deudas tienen en común.
 4. El resultado queda en la tabla `candidates`, una fila por contrato. Las lecturas no corren el buscador: filtran esa fila por negocio.
 
@@ -295,7 +295,7 @@ La CI (`.github/workflows/ci.yml`) corre `format:check`, `lint`, `typecheck`, `t
 3. El proyecto compila `apps/web`. `vercel.json` trae el cron diario; Vercel lo lee del directorio raíz del proyecto, así que si el proyecto apunta a `apps/web` el archivo tiene que estar ahí.
 4. En Vercel, sin `DATABASE_URL` la app se niega a partir: el Postgres embebido no tiene disco donde guardarse.
 
-Las rutas largas declaran su duración: `/api/relay`, `/api/faucet` y `/api/proposals/<id>/signatures` hasta 60 segundos, `/api/sync` hasta 300.
+Las rutas largas declaran su duración: `/api/relay` y `/api/faucet` hasta 60 segundos, `/api/proposals/<id>/signatures` y `/api/sync` hasta 300.
 
 ### Docker
 
@@ -329,4 +329,4 @@ Testnet se reinicia de vez en cuando y se lleva contratos y cuentas. Después ha
 
 La IP es el primer valor de `x-forwarded-for` (o `x-real-ip`). Sin límite propio quedan las lecturas con sesión (`/api/state`, `/api/settlements`, `/api/team`, `GET /api/credentials`), `GET /api/invitations/<id>`, `DELETE /api/invitations/<id>`, `DELETE /api/push/subscribe`, `/api/health`, `/api/sync` (protegida por su token) y las propuestas y firmas (`/api/proposals`, `/api/proposals/<id>/signatures`).
 
-Otros topes: hasta 200 deudas por propuesta, círculos de hasta 8 negocios, búsquedas de hasta 2 segundos, nombres de negocio de 2 a 40 caracteres, referencias de hasta 120 y páginas de historial de hasta 50.
+Otros topes: hasta 200 deudas por propuesta, círculos de hasta 8 negocios, búsquedas con un plazo de 2 segundos (que se revisa cada 256 círculos), nombres de negocio de 2 a 40 caracteres, referencias de hasta 120 y páginas de historial de hasta 50.

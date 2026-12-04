@@ -7,7 +7,7 @@ Todo lo que tiene que ver con el video de 3 minutos para Find Your Way vive aqu�
 | [guion.md](guion.md)             | El guion a dos columnas: lo que dice la voz y lo que hay en pantalla, bloque por bloque, con la escena y el paso de `/pitch`. |
 | [produccion.md](produccion.md)   | Las decisiones (voz, cámara, demo, cortes) y las instrucciones para grabar, montar y entregar. El plan por día.               |
 | `apps/web/src/components/pitch/` | Las escenas animadas, hechas con los mismos componentes y tokens de la app.                                                   |
-| `apps/web/src/app/pitch/`        | La ruta `/pitch` que las reproduce. Solo existe en desarrollo.                                                                |
+| `apps/web/src/app/pitch/`        | La ruta `/pitch` que las reproduce. Solo en desarrollo: en producción muestra «Esta página no existe».                        |
 | `voz/`                           | La voz y su alineación: `anclas.json`, `alinear.py`, `anclar.ts`, `tiempos.json`.                                             |
 | `render.ts`, `mezclar.ts`        | El render cuadro por cuadro y la mezcla con la voz, la cama y los efectos.                                                    |
 | `sonido.py`                      | La cama y los efectos de cada animación, sintetizados y colgados de los segundos de `tiempos.json`.                           |
