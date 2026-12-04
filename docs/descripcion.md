@@ -45,7 +45,7 @@ Contrato, policy, buscador de círculos, indexador y aplicación web, en la red 
 - **Aplicación:** https://nodus-stellar.vercel.app
 - **Contrato:** [`CBHNJMALT3D44LRI6UD2AYECTTRPUVB6MF4EYYPVGBOJ2JC54UUNQJ7U`](https://stellar.expert/explorer/testnet/contract/CBHNJMALT3D44LRI6UD2AYECTTRPUVB6MF4EYYPVGBOJ2JC54UUNQJ7U)
 - **20 negocios en una sola transacción,** con 20 firmas WebAuthn hechas por un script con llaves de prueba por software y verificadas en la cadena por las cuentas de passkey. Usó el 33 % del cómputo y el 44 % del tamaño que la red permite por transacción, medido el 3 de octubre de 2026 con los límites del protocolo 29 y sin medir el tamaño de los eventos. [Ver transacción](https://stellar.expert/explorer/testnet/tx/da968b3a8e5ec4a1008d67e5f6ef1bc9df330bf922fbb0e58862245558039b63)
-- **3 negocios sin mover dinero,** liquidado desde la aplicación web con la comisión pagada por el relayer. [Ver transacción](https://stellar.expert/explorer/testnet/tx/a2f068a9bf2dbdf736ddabf5860edcce487f0bf3230af49e246881f819558fdd)
+- **3 negocios sin mover dinero,** liquidado por la API de la aplicación y el relayer, que pagó la comisión. Lo recorrió un script contra una instancia local de la app, con llaves de prueba por software. [Ver transacción](https://stellar.expert/explorer/testnet/tx/a2f068a9bf2dbdf736ddabf5860edcce487f0bf3230af49e246881f819558fdd)
 - **Pruebas** del contrato, del buscador, del indexador, de las firmas y de la interfaz, más pruebas de punta a punta contra testnet. En CI corren el formato, el lint, los tipos, las pruebas que no usan la red, el build de la aplicación y el build y las pruebas de los contratos; las de punta a punta contra testnet se corren a mano.
 
 ## Qué está simulado y límites

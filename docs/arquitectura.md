@@ -231,7 +231,7 @@ afterChange(): cierra propuestas vencidas, busca círculos y manda avisos
 - **`sync`.** Pide al RPC los eventos del contrato desde el cursor, de a 200, y aplica cada uno una sola vez (la llave es el id del evento) en la misma transacción que guarda el cursor (`cursors`). La primera vez parte en `NODUS_DEPLOY_LEDGER`, o en el ledger más antiguo que guarda el RPC si ese ya no está o si la variable falta.
 - **Retención.** El RPC guarda cerca de una semana de eventos. Si el cursor queda fuera, el indexador sigue desde lo más antiguo que hay y avisa el hueco; `reconcile` cuadra entonces la copia leyendo directo el almacenamiento del contrato: agrega deudas que no conocía, corrige monto y aceptación, y marca `expired` las que el contrato ya no guarda. El cron diario mantiene el cursor dentro de la ventana aunque nadie use la app. Para transacciones viejas, como la creación de una cuenta, el servidor y el kit consultan Horizon, que guarda toda la historia.
 - **`/api/sync`.** Acepta GET y POST. Si existe `CRON_SECRET`, exige `Authorization: Bearer <CRON_SECRET>`, que Vercel manda solo; si no existe, en producción rechaza todo y en desarrollo queda abierta. `vercel.json` la programa una vez al día (`0 6 * * *`, el plan Hobby de Vercel no permite más seguido) y puede durar hasta 300 segundos.
-- **`/api/health`.** Dice si responden la base y el RPC (200 o 503), si hay relayer y avisos configurados, y hace cuánto sincronizó esta instancia (`lagSeconds`). Esa hora y los cachés (ledger 3 s, saldos 3 s, reglas de cuentas 60 s) viven en la memoria de cada instancia.
+- **`/api/health`.** Dice si responden la base (con una consulta) y el RPC (200 o 503), si hay relayer, avisos y policy de contadores configurados (`relayer`, `notifications`, `roles`, `allowlistPolicy`), y hace cuánto sincronizó esta instancia (`lagSeconds`). Esa hora y los cachés (ledger 3 s, saldos 3 s, reglas de cuentas 60 s) viven en la memoria de cada instancia.
 
 ## Avisos
 
@@ -258,6 +258,7 @@ afterChange(): cierra propuestas vencidas, busca círculos y manda avisos
 | `VAPID_SUBJECT`                         | Avisos. Por omisión `mailto:hola@nodus.cl`.                                                                | Un `mailto:` o una URL de contacto                                                                        |
 | `NEXT_PUBLIC_APP_URL`                   | Enlaces absolutos de las tarjetas para compartir. Si falta, usa `VERCEL_PROJECT_PRODUCTION_URL`.           | La URL pública                                                                                            |
 | `NEXT_PUBLIC_SOFTWARE_PASSKEYS`         | Navegador: con `1`, llaves en el almacenamiento del navegador en vez de passkeys. Se ignora en producción. | Solo para pruebas; `dev:sandbox` la pone                                                                  |
+| `NODUS_RATE_LIMITS`                     | Servidor: con `off`, levanta los límites de abuso mientras se prueba. Se ignora en producción.             | Solo para pruebas                                                                                         |
 | `NODUS_DATA_DIR`                        | Dónde viven el Postgres embebido y el secreto de sesión de desarrollo (`.data`).                           | `dev:sandbox` usa `.data-sandbox`                                                                         |
 | `NEXT_DIST_DIR`                         | `next.config.ts`: carpeta del build.                                                                       | `dev:sandbox` usa `.next-sandbox`                                                                         |
 | `NEXT_OUTPUT`                           | `next.config.ts`: con `standalone`, build autocontenido.                                                   | Lo pone el `Dockerfile`                                                                                   |
@@ -266,23 +267,24 @@ Next.js fija las `NEXT_PUBLIC_*` en el código del navegador al compilar: cambia
 
 ## Scripts
 
-| Comando                                               | Qué hace                                                                                                                |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `bun run contract:build`                              | Compila los contratos a WebAssembly (`stellar contract build --optimize`).                                              |
-| `bun run contract:test`                               | Pruebas de los contratos (`cargo test`).                                                                                |
-| `bun run contract:bindings`                           | Regenera `packages/contract-client` desde `nodus.wasm`.                                                                 |
-| `bun run deploy:testnet`                              | Despliega token de prueba, contrato y policy, y escribe `apps/web/.env.local`.                                          |
-| `bun run deploy:sandbox`                              | Lo mismo, en `apps/web/.env.sandbox`.                                                                                   |
-| `bun run dev`                                         | La app en `http://localhost:3000`.                                                                                      |
-| `bun run dev:sandbox`                                 | Una segunda instancia en el puerto 3001, con llaves de software, su propio contrato y su propia base (`.data-sandbox`). |
-| `bun run db:migrate`                                  | Aplica las migraciones al Postgres de `DATABASE_URL`.                                                                   |
-| `bun run test`                                        | `bun test` en cada paquete: buscador, indexador, firmas de passkey, círculos candidatos y componentes.                  |
-| `bun run typecheck`, `lint`, `format`, `format:check` | TypeScript, ESLint y Prettier.                                                                                          |
-| `bun run e2e:settle 3 10 [--relayer]`                 | Mide en testnet una liquidación de cada tamaño; con `--relayer` la envía el relayer.                                    |
-| `bun run e2e:netting [--relayer]`                     | Deudas, indexador, buscador y liquidación en testnet.                                                                   |
-| `bun run e2e:web [url]`                               | Recorre una instancia de la app por su API, con llaves de software.                                                     |
-| `bun run demo:neighbors <dirección> [url]`            | Le da a un negocio dos vecinos que maneja un script, para cerrar un círculo sin jugar todos los papeles.                |
-| `CRON_SECRET=… bun run example:worlds <n> [url]`      | Hace `n` mundos de ejemplo en una instancia y se los entrega (ver [negocios de ejemplo](#negocios-de-ejemplo)).         |
+| Comando                                               | Qué hace                                                                                                                           |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run contract:build`                              | Compila los contratos a WebAssembly (`stellar contract build --optimize`).                                                         |
+| `bun run contract:test`                               | Pruebas de los contratos (`cargo test`).                                                                                           |
+| `bun run contract:bindings`                           | Regenera `packages/contract-client` desde `nodus.wasm`.                                                                            |
+| `bun run deploy:testnet`                              | Despliega token de prueba, contrato y policy, y escribe `apps/web/.env.local`.                                                     |
+| `bun run deploy:sandbox`                              | Lo mismo, en `apps/web/.env.sandbox`.                                                                                              |
+| `bun run dev`                                         | La app en `http://localhost:3000`.                                                                                                 |
+| `bun run dev:sandbox`                                 | Una segunda instancia en el puerto 3001, con llaves de software, su propio contrato y su propia base (`.data-sandbox`).            |
+| `bun run db:migrate`                                  | Aplica las migraciones al Postgres de `DATABASE_URL`.                                                                              |
+| `bun run test`                                        | `bun test` en cada paquete: buscador, indexador, firmas de passkey, círculos candidatos y componentes.                             |
+| `bun run typecheck`, `lint`, `format`, `format:check` | TypeScript, ESLint y Prettier.                                                                                                     |
+| `bun run e2e:settle 3 10 [--relayer]`                 | Mide en testnet una liquidación de cada tamaño; con `--relayer` la envía el relayer.                                               |
+| `bun run e2e:netting [--relayer]`                     | Deudas, indexador, buscador y liquidación en testnet.                                                                              |
+| `bun run e2e:web [url]`                               | Recorre una instancia de la app por su API, con llaves de software.                                                                |
+| `bun run e2e:roles [url]`                             | Recorre el flujo de equipo en una instancia de la app: el dueño invita a un contador, que lleva los libros sin poder mover dinero. |
+| `bun run demo:neighbors <dirección> [url]`            | Le da a un negocio dos vecinos que maneja un script, para cerrar un círculo sin jugar todos los papeles.                           |
+| `CRON_SECRET=… bun run example:worlds <n> [url]`      | Hace `n` mundos de ejemplo en una instancia y se los entrega (ver [negocios de ejemplo](#negocios-de-ejemplo)).                    |
 
 La CI (`.github/workflows/ci.yml`) corre `format:check`, `lint`, `typecheck`, `test` y el build de la app con direcciones de contrato de relleno, y aparte compila los contratos y corre sus pruebas.
 
@@ -295,7 +297,7 @@ La CI (`.github/workflows/ci.yml`) corre `format:check`, `lint`, `typecheck`, `t
 3. El proyecto compila `apps/web`. `vercel.json` trae el cron diario; Vercel lo lee del directorio raíz del proyecto, así que si el proyecto apunta a `apps/web` el archivo tiene que estar ahí.
 4. En Vercel, sin `DATABASE_URL` la app se niega a partir: el Postgres embebido no tiene disco donde guardarse.
 
-Las rutas largas declaran su duración: `/api/relay` y `/api/faucet` hasta 60 segundos, `/api/proposals/<id>/signatures` y `/api/sync` hasta 300.
+Las rutas largas declaran su duración: `/api/relay` y `/api/faucet` hasta 60 segundos, `/api/state`, `/api/proposals/<id>/signatures` y `/api/sync` hasta 300.
 
 ### Docker
 
@@ -306,7 +308,7 @@ docker build -t nodus --build-arg NEXT_PUBLIC_NODUS_CONTRACT=C… --build-arg NE
 docker run -p 3000:3000 --env-file apps/web/.env.local nodus
 ```
 
-Las `NEXT_PUBLIC_*` van como argumentos de build (también `NEXT_PUBLIC_ALLOWLIST_POLICY` y `NEXT_PUBLIC_APP_URL`). La imagen corre en modo producción: pide `NODUS_SESSION_SECRET`, `/api/sync` no corre sin `CRON_SECRET` y no trae cron, así que algo de afuera tiene que llamarla cada día con el token. Copia las migraciones para el Postgres embebido, pero la carpeta de la app no es del usuario `node`, así que en la práctica necesita `DATABASE_URL` (con `bun run db:migrate` aplicado antes).
+Las `NEXT_PUBLIC_*` van como argumentos de build (también `NEXT_PUBLIC_ALLOWLIST_POLICY` y `NEXT_PUBLIC_APP_URL`). La imagen corre en modo producción: pide `NODUS_SESSION_SECRET`, `/api/sync` no corre sin `CRON_SECRET` y no trae cron, así que algo de afuera tiene que llamarla cada día con el token. Copia las migraciones y deja `apps/web/.data` a nombre del usuario `node`, así que sin `DATABASE_URL` usa el Postgres embebido, que se pierde con el contenedor si no se monta un volumen ahí; para algo que dure conviene `DATABASE_URL` (con `bun run db:migrate` aplicado antes).
 
 ### Reinicios de testnet
 
@@ -316,17 +318,17 @@ Testnet se reinicia de vez en cuando y se lleva contratos y cuentas. Después ha
 
 `LIMITS` en `apps/web/src/server/limits.ts`. Cada límite es una ventana fija guardada en `rate_limits`, así que vale para todas las instancias, y se cuenta de forma atómica. Pasado el límite la API responde 429, con `Retry-After` salvo en `/api/relay`.
 
-| Límite             | Clave               | Máximo       | Dónde                                                                                                                                             |
-| ------------------ | ------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `faucetPerAddress` | `faucet:<cuenta>`   | 3 por día    | `POST /api/faucet`                                                                                                                                |
-| `faucetPerIp`      | `faucet:ip:<ip>`    | 20 por día   | `POST /api/faucet`                                                                                                                                |
-| `accountsPerIp`    | `relay:create:<ip>` | 30 por hora  | `POST /api/relay`, cuando crea una cuenta                                                                                                         |
-| `relayPerIp`       | `relay:<ip>`        | 120 por hora | `POST /api/relay`                                                                                                                                 |
-| `sessionPerIp`     | `session:<ip>`      | 60 por hora  | `GET /api/session/challenge`, `POST /api/session`, `POST /api/credentials`, `POST /api/invitations/<id>`                                          |
-| `directoryPerIp`   | `directory:<ip>`    | 120 por hora | `GET /api/businesses`                                                                                                                             |
-| `examplesPerIp`    | `example:<ip>`      | 6 por día    | `POST /api/example`                                                                                                                               |
-| `writesPerAddress` | `writes:<cuenta>`   | 120 por hora | `POST /api/businesses`, `POST /api/invitations`, `PATCH /api/invitations/<id>`, `DELETE /api/team`, `POST /api/notes`, `POST /api/push/subscribe` |
+| Límite             | Clave               | Máximo       | Dónde                                                                                                                                                                                                           |
+| ------------------ | ------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `faucetPerAddress` | `faucet:<cuenta>`   | 3 por día    | `POST /api/faucet`                                                                                                                                                                                              |
+| `faucetPerIp`      | `faucet:ip:<ip>`    | 20 por día   | `POST /api/faucet`                                                                                                                                                                                              |
+| `accountsPerIp`    | `relay:create:<ip>` | 30 por hora  | `POST /api/relay`, cuando crea una cuenta                                                                                                                                                                       |
+| `relayPerIp`       | `relay:<ip>`        | 120 por hora | `POST /api/relay`                                                                                                                                                                                               |
+| `sessionPerIp`     | `session:<ip>`      | 60 por hora  | `GET /api/session/challenge`, `POST /api/session`, `POST /api/credentials`, `POST /api/invitations/<id>`                                                                                                        |
+| `directoryPerIp`   | `directory:<ip>`    | 120 por hora | `GET /api/businesses`, `GET /api/invitations/<id>`                                                                                                                                                              |
+| `examplesPerIp`    | `example:<ip>`      | 6 por día    | `POST /api/example`                                                                                                                                                                                             |
+| `writesPerAddress` | `writes:<cuenta>`   | 120 por hora | `POST /api/businesses`, `POST /api/invitations`, `PATCH /api/invitations/<id>`, `DELETE /api/team`, `POST /api/notes`, `POST /api/push/subscribe`, `POST /api/proposals`, `POST /api/proposals/<id>/signatures` |
 
-La IP es el primer valor de `x-forwarded-for` (o `x-real-ip`). Sin límite propio quedan las lecturas con sesión (`/api/state`, `/api/settlements`, `/api/team`, `GET /api/credentials`), `GET /api/invitations/<id>`, `DELETE /api/invitations/<id>`, `DELETE /api/push/subscribe`, `/api/health`, `/api/sync` (protegida por su token) y las propuestas y firmas (`/api/proposals`, `/api/proposals/<id>/signatures`).
+La IP es el primer valor de `x-forwarded-for` (o `x-real-ip`). Sin límite propio quedan las lecturas con sesión (`/api/state`, `/api/settlements`, `/api/team`, `GET /api/credentials`), `DELETE /api/invitations/<id>`, `DELETE /api/push/subscribe`, `/api/health` y `/api/sync` (protegida por su token).
 
 Otros topes: hasta 200 deudas por propuesta, círculos de hasta 8 negocios, búsquedas con un plazo de 2 segundos (que se revisa cada 256 círculos), nombres de negocio de 2 a 40 caracteres, referencias de hasta 120 y páginas de historial de hasta 50.

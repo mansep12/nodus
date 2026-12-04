@@ -1,0 +1,20 @@
+name: Health
+
+# Asks the published app, three times a day, whether its database and the
+# network answer. A failed run is the notice that the app is down; the query
+# behind /api/health also counts as use of the database, which the free plan
+# of Supabase pauses after a week without any.
+on:
+  schedule:
+    - cron: "17 */8 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    name: Live app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask /api/health
+        run: curl --fail --silent --show-error --max-time 60 --retry 2 --retry-delay 20 https://nodus-stellar.vercel.app/api/health

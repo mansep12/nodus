@@ -16,7 +16,9 @@ RUN bun install --frozen-lockfile
 
 FROM node:24-slim AS build
 WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+# Bun links each workspace's dependencies from its own node_modules into the
+# root one, so the whole tree comes along, not just the root folder.
+COPY --from=deps /app ./
 COPY . .
 ARG NEXT_PUBLIC_NODUS_CONTRACT
 ARG NEXT_PUBLIC_TOKEN_CONTRACT

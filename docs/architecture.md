@@ -43,7 +43,7 @@ flowchart TB
     RPC --- Chain
     NODUS -- "require_auth" --> ACC
     ACC --> VER
-    ACC -. "clerk keys only" .-> POL
+    ACC -. "accountant keys only" .-> POL
     NODUS -- "net transfers" --> TOK
 ```
 
@@ -121,7 +121,7 @@ What makes this safe without trusting the server:
 - **The contract computes the nets.** It does not receive them. For any set of clearings, what each party stops collecting equals what it stops owing plus what it receives. Debts must be accepted, sorted by id, not repeated, positive and no larger than what is owed.
 - **Every party authorizes, even with a zero net.** `settle` calls `require_auth` for each address in the clearings. A signature covers that exact invocation (those debts, those amounts, in that order), its transfer if the party pays, a nonce and an expiry ledger. It cannot be reused for another settlement.
 - **Atomic.** If one authorization is missing, a debt changed, or a payer lacks balance, the whole transaction fails and nothing changes.
-- **The browser checks what it signs.** `assertMatches` (`apps/web/src/lib/actions.ts`) refuses to sign anything other than this circle as shown on screen.
+- **The browser checks what it signs.** `assertMatches` (`apps/web/src/lib/actions.ts`) refuses to sign anything other than the `settle` call for exactly the debts and amounts of the circle the app shows, with no transfer other than the party's own net payment. The list of debts and the summary on screen both come from the server, so what this binds is the signature to that list and that net; the contract is what guarantees that no list can leave a party worse off.
 - **The server checks each signature before storing it** (`isSignatureOf`, `isOwnerSignature`, and `isSignedByPasskey` in `packages/stellar/src/passkey.ts`, which repeats off chain what the account and its WebAuthn verifier check). An accountant's key cannot sign a settlement.
 
 What the server can still do: it sees every debt, stores the signatures, runs the solver and decides when to submit. It can delay or fail to submit, but it cannot change what was signed and never holds funds. So Nodus has **no trusted operator and no custody**, but it does have an operator.
@@ -150,6 +150,10 @@ Each business is an OpenZeppelin smart account created by `smart-account-kit` wi
 | Accountant       | `CallContract(<Nodus contract>)` with the allowlist policy for `register`, `accept`, `reject` | `clerk`      | Only those three functions.     |
 
 Sessions are opened with a WebAuthn assertion over a one-use server nonce, and kept in an HMAC-signed, HttpOnly cookie. The role comes from the passkey's rule on chain, not from the browser. The server records a passkey only if the account's rule names it on chain.
+
+### Example businesses
+
+The landing page lets a visitor try the app without creating a passkey ("Probar con un negocio de ejemplo"). The visitor gets a made-up bakery in a small world of made-up neighbours, each one a real smart account on testnet. These are the only accounts whose keys the server holds: it keeps their passkeys encrypted in Postgres (`apps/web/src/server/examples.ts`), hands the bakery's to the visitor's browser, where it lives in storage without the device's protection, and signs for the neighbours when a circle waits for them. The route that creates these worlds refuses any network other than a test one, the server signs only for accounts marked as examples and only inside their own world, and an account created from the app always starts with a passkey on the device. The full description, in Spanish, is in [arquitectura.md](arquitectura.md#negocios-de-ejemplo).
 
 ## Sync and maintenance
 

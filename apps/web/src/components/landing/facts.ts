@@ -49,6 +49,6 @@ export const TRANSACTIONS = {
   three: transaction(
     "a2f068a9bf2dbdf736ddabf5860edcce487f0bf3230af49e246881f819558fdd",
     "3 negocios, sin mover dinero",
-    "Un círculo de 3 liquidado desde esta misma aplicación, sin que nadie pagara nada y con la comisión de red pagada por el relayer.",
+    "Un círculo de 3 liquidado por la API de esta aplicación, sin que nadie pagara nada y con la comisión de red pagada por el relayer. Lo recorrió un script con llaves de prueba, en una copia local de la app.",
   ),
 };

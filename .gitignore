@@ -9,13 +9,13 @@ dist/
 *.log
 .claude/
 
-# === Added by security-skill ===
+# Secrets and keys
 .env.local
 *.key
 *.pem
 secrets/
 
-# Local assistant tooling, not part of the project
+# Local tooling, not part of the project
 /.skills/
 /CLAUDE.md
 /memory-security.md
@@ -37,5 +37,5 @@ secrets/
 /reports/
 /research_notes/
 
-# Postulación al Instaward: borradores, presupuesto y material de terceros, de trabajo
+# Borradores de trabajo
 /docs/postulacion/

@@ -87,7 +87,7 @@ Las firmas entran entre «Esto ya lo probé» y «una sola transacción». El ce
 
 **Los textos no tiemblan.** El navegador pone cada letra en píxeles enteros, así que un texto que se mueve una fracción de píxel por cuadro tiembla. Se probó pedirle la forma exacta (`text-rendering: geometricPrecision`) y girar el dibujo una centésima de grado: el temblor cambia de forma pero no se va (`out/wip/medir.py` lo mide). Lo que quedó: la cámara ya no sigue acercándose al llegar a un plano, se queda quieta, y lo que nunca para es el fondo (`Far` en `camera.tsx` respira con el reloj). Vale para todo el video.
 
-**Las dos partes de una vez.** `pitch/out/hacer-partes.sh` levanta su propio `next dev`, renderiza A y B en tramos paralelos de 26 y 12 segundos (`--desde`, `--hasta`, `--url`, `--sin-video`), los junta, codifica y mezcla con la voz; deja `out/LISTO` al terminar. Se lanza con `setsid nohup` para que no dependa de la terminal. Unos 35 minutos.
+**Las dos partes de una vez.** `pitch/out/hacer-partes.sh` (un script de trabajo que no está en el repositorio, como todo `pitch/out/`) levanta su propio `next dev`, renderiza A y B en tramos paralelos de 26 y 12 segundos (`--desde`, `--hasta`, `--url`, `--sin-video`), los junta, codifica y mezcla con la voz; deja `out/LISTO` al terminar. Se lanza con `setsid nohup` para que no dependa de la terminal. Unos 35 minutos.
 
 Esta exportación incluye la voz; música y subtítulos pertenecen al montaje final.
 
