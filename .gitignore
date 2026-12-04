@@ -36,3 +36,6 @@ secrets/
 # Notas de investigación para el video, de trabajo
 /reports/
 /research_notes/
+
+# Postulación al Instaward: borradores, presupuesto y material de terceros, de trabajo
+/docs/postulacion/
